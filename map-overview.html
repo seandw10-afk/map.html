@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Map Overview — 7 Continents, 7 Ski Resorts</title>
+  <link rel="stylesheet" href="https://js.arcgis.com/4.30/esri/themes/light/main.css">
+  <script src="https://js.arcgis.com/4.30/"></script>
+  <style>
+    html,body,#viewDiv{margin:0;padding:0;height:100%;width:100%;font-family:Arial,Helvetica,sans-serif}
+    body{background:#081321}
+    .overlay{
+      position:absolute;top:16px;left:16px;z-index:10;max-width:420px;
+      background:rgba(8,19,33,.9);color:#f4fbff;padding:14px 16px;border-radius:16px;
+      border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 40px rgba(0,0,0,.28)
+    }
+    .overlay h1{font-size:1.1rem;margin:.1rem 0 .5rem}
+    .overlay p{margin:0;color:#d4e2f0;line-height:1.5;font-size:.92rem}
+    .toolbar{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+    .toolbar button{border:none;border-radius:999px;padding:9px 12px;cursor:pointer;background:#174160;color:#fff;font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="overlay">
+    <h1>Map 1 — Global Overview</h1>
+    <p>This map shows all seven resorts on one world view. Embed this file by itself inside ArcGIS StoryMaps.</p>
+    <div class="toolbar"><button onclick="goToResort('Whistler Blackcomb')">North America</button><button onclick="goToResort('Valle Nevado')">South America</button><button onclick="goToResort('Zermatt')">Europe</button><button onclick="goToResort('Niseko United')">Asia</button><button onclick="goToResort('Oukaïmeden')">Africa</button><button onclick="goToResort('Perisher')">Australia</button><button onclick="goToResort('Aurora Basin Expedition Base')">Antarctica</button><button onclick="goToResort('global')">Reset</button></div>
+  </div>
+  <div id="viewDiv"></div>
+  <script>
+  require([
+    "esri/Map","esri/views/MapView","esri/Graphic","esri/layers/GraphicsLayer",
+    "esri/geometry/Polygon","esri/geometry/Point","esri/symbols/SimpleMarkerSymbol",
+    "esri/symbols/SimpleFillSymbol","esri/symbols/TextSymbol","esri/PopupTemplate"
+  ], function(Map, MapView, Graphic, GraphicsLayer, Polygon, Point, SimpleMarkerSymbol, SimpleFillSymbol, TextSymbol, PopupTemplate) {
+    const resorts = [{"name": "Whistler Blackcomb", "continent": "North America", "country": "Canada", "coords": [-122.9574, 50.1163], "altitude": 2218, "reliability": "High", "access": "Excellent", "desc": "Coastal mountain mega-resort with village core and major lift infrastructure.", "poi": [{"name": "Whistler Village", "coords": [-122.9577, 50.1169]}, {"name": "Peak 2 Peak Gondola", "coords": [-122.948, 50.091]}, {"name": "Blackcomb Base", "coords": [-122.9485, 50.1141]}], "polygon": [[-123.03, 50.06], [-122.9, 50.06], [-122.87, 50.16], [-122.98, 50.21], [-123.05, 50.15], [-123.03, 50.06]], "zoom": 10}, {"name": "Valle Nevado", "continent": "South America", "country": "Chile", "coords": [-70.2537, -33.3498], "altitude": 3670, "reliability": "High", "access": "Moderate", "desc": "High-elevation Andean resort above Santiago with broad alpine terrain.", "poi": [{"name": "Base Area", "coords": [-70.2537, -33.3498]}, {"name": "Santiago Access Route", "coords": [-70.336, -33.37]}, {"name": "El Colorado Link Zone", "coords": [-70.286, -33.35]}], "polygon": [[-70.32, -33.39], [-70.21, -33.39], [-70.19, -33.3], [-70.29, -33.28], [-70.34, -33.33], [-70.32, -33.39]], "zoom": 11}, {"name": "Zermatt", "continent": "Europe", "country": "Switzerland", "coords": [7.7491, 46.0207], "altitude": 3883, "reliability": "Very High", "access": "Very Good", "desc": "Classic alpine resort below the Matterhorn with extensive high-altitude terrain.", "poi": [{"name": "Zermatt Village", "coords": [7.7491, 46.0207]}, {"name": "Matterhorn Glacier Paradise", "coords": [7.728, 45.938]}, {"name": "Sunnegga Funicular", "coords": [7.782, 46.025]}], "polygon": [[7.63, 45.95], [7.84, 45.95], [7.87, 46.08], [7.74, 46.12], [7.61, 46.05], [7.63, 45.95]], "zoom": 11}, {"name": "Niseko United", "continent": "Asia", "country": "Japan", "coords": [140.6874, 42.864], "altitude": 1308, "reliability": "Very High", "access": "Good", "desc": "Legendary powder destination shaped by cold continental air and maritime moisture.", "poi": [{"name": "Grand Hirafu", "coords": [140.704, 42.859]}, {"name": "Annupuri", "coords": [140.655, 42.857]}, {"name": "Kutchan Station", "coords": [140.759, 42.901]}], "polygon": [[140.61, 42.82], [140.76, 42.82], [140.79, 42.9], [140.67, 42.94], [140.6, 42.88], [140.61, 42.82]], "zoom": 11}, {"name": "Ouka\u00efmeden", "continent": "Africa", "country": "Morocco", "coords": [-7.8601, 31.2068], "altitude": 3200, "reliability": "Moderate", "access": "Moderate", "desc": "A rare North African ski landscape in the High Atlas Mountains.", "poi": [{"name": "Resort Base", "coords": [-7.8601, 31.2068]}, {"name": "Atlas Pass Road", "coords": [-7.91, 31.18]}, {"name": "Nearby Mountain Hamlet", "coords": [-7.84, 31.23]}], "polygon": [[-7.95, 31.15], [-7.8, 31.15], [-7.77, 31.24], [-7.87, 31.28], [-7.97, 31.22], [-7.95, 31.15]], "zoom": 11}, {"name": "Perisher", "continent": "Australia", "country": "Australia", "coords": [148.4089, -36.405], "altitude": 2054, "reliability": "Moderate", "access": "Good", "desc": "Australia\u2019s largest integrated snow area with broad lift-linked sectors.", "poi": [{"name": "Perisher Centre", "coords": [148.4089, -36.405]}, {"name": "Blue Cow", "coords": [148.387, -36.411]}, {"name": "Jindabyne Access Hub", "coords": [148.615, -36.414]}], "polygon": [[148.31, -36.46], [148.48, -36.46], [148.52, -36.36], [148.38, -36.31], [148.29, -36.38], [148.31, -36.46]], "zoom": 11}, {"name": "Aurora Basin Expedition Base", "continent": "Antarctica", "country": "Antarctica (Concept)", "coords": [-45.0, -79.5], "altitude": 1600, "reliability": "Experimental", "access": "Very Low", "desc": "Conceptual expedition ski base representing Antarctica in this imaginative story.", "poi": [{"name": "Polar Base Camp", "coords": [-45.0, -79.5]}, {"name": "Blue Ice Run", "coords": [-44.6, -79.42]}, {"name": "Research Ridge", "coords": [-45.3, -79.55]}], "polygon": [[-46.2, -79.7], [-43.8, -79.7], [-43.5, -79.3], [-45.0, -79.1], [-46.4, -79.35], [-46.2, -79.7]], "zoom": 7}];
+
+    function markerSymbolByReliability(rel){
+      const colors = {
+        "Very High":[126,208,255,1],
+        "High":[90,180,255,1],
+        "Moderate":[255,196,104,1],
+        "Experimental":[255,120,120,1]
+      };
+      return new SimpleMarkerSymbol({
+        style:"circle", color:colors[rel] || [255,255,255,1], size:14,
+        outline:{color:[8,19,33,1], width:1.5}
+      });
+    }
+
+    function fillSymbolByReliability(rel){
+      const colors = {
+        "Very High":[126,208,255,.16],
+        "High":[90,180,255,.16],
+        "Moderate":[255,196,104,.16],
+        "Experimental":[255,120,120,.18]
+      };
+      const outlines = {
+        "Very High":[126,208,255,.9],
+        "High":[90,180,255,.9],
+        "Moderate":[255,196,104,.9],
+        "Experimental":[255,120,120,.9]
+      };
+      return new SimpleFillSymbol({
+        color: colors[rel] || [255,255,255,.12],
+        outline: { color: outlines[rel] || [255,255,255,.8], width: 2 }
+      });
+    }
+
+    const popupTemplate = new PopupTemplate({
+      title: "{name}",
+      content: `
+        <b>Continent:</b> {continent}<br>
+        <b>Country/Region:</b> {country}<br>
+        <b>Altitude:</b> {altitude} m<br>
+        <b>Snow reliability:</b> {reliability}<br>
+        <b>Access:</b> {access}<br><br>
+        {desc}
+      `
+    });
+
+    
+const map = new Map({ basemap: "satellite" });
+const view = new MapView({ container: "viewDiv", map, center: [12,15], zoom: 2, constraints:{snapToZoom:false} });
+const layer = new GraphicsLayer(); map.add(layer);
+resorts.forEach(r => {
+  const point = new Point({ longitude:r.coords[0], latitude:r.coords[1] });
+  layer.add(new Graphic({ geometry:point, symbol:markerSymbolByReliability(r.reliability), attributes:r, popupTemplate }));
+  layer.add(new Graphic({ geometry: point, symbol: new TextSymbol({ text:r.name, color:"#ffffff", yoffset:-18, haloColor:"#102030", haloSize:1.5, font:{size:10, family:"Arial", weight:"bold"} }) }));
+});
+window.goToResort = function(name){
+  if(name === "global"){ view.goTo({ center:[12,15], zoom:2 }); return; }
+  const r = resorts.find(x => x.name === name); if(!r) return;
+  view.goTo({ center:r.coords, zoom:r.zoom || 8 });
+};
+
+  });
+  </script>
+</body>
+</html>
